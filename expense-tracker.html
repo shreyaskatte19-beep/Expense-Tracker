@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202b68">
+<title>Expense Tracker</title>
+<style>
+:root{--navy:#202b68;--blue:#3d5fba;--pale:#eaf0ff;--bg:#f5f7fc;--ink:#20243a;--muted:#737b91;--line:#e2e7f1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:28px 22px 55px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:46px;height:46px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:850;font-size:23px}
+h1{margin:0;font-size:25px;letter-spacing:-.6px}.subtitle{font-size:13px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:650}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn:hover{filter:brightness(.97)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+.toolbar input,.toolbar select,.field{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}
+.toolbar input{flex:1;min-width:140px}.toolbar select{min-width:160px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.summary{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 18px #1b28600a}
+.summary .label{font-size:13px;color:var(--muted)}.summary strong{display:block;font-size:26px;color:var(--navy);margin-top:8px}
+.summary small{color:var(--muted)}
+.section{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:17px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:14px}th{font-size:12px;color:var(--muted);font-weight:700}
+.badge{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:650;background:var(--pale);color:var(--navy)}
+.delete{border:0;background:#fff0f0;color:#b42318;border-radius:8px;padding:7px 9px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}
+.bar-row{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:9px;margin:13px 0;font-size:13px}
+.track{height:10px;background:#edf0f7;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--blue)}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#3d5fba 0 25%,#85a6e8 25% 50%,#202b68 50% 75%,#b8c9ef 75%);position:relative;flex:none}
+.donut:after{content:"";position:absolute;inset:30px;background:#fff;border-radius:50%}
+.legend{display:grid;gap:9px;font-size:13px}.legend span{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.empty{text-align:center;color:var(--muted);padding:26px 12px}
+dialog{border:0;border-radius:17px;padding:0;width:min(520px,calc(100% - 24px));box-shadow:0 20px 70px #0004}
+dialog::backdrop{background:#11182d88}.modal{padding:23px}.modal h2{margin-bottom:17px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}.field{width:100%}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.category-list{display:grid;gap:8px}.category-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid var(--line);border-radius:9px}
+.category-name{display:flex;align-items:center;gap:8px}.swatch{width:13px;height:13px;border-radius:4px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.toolbar{flex-wrap:wrap}.toolbar input{flex-basis:100%}.section{overflow-x:auto}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+ <div class="brand"><div class="logo">₹</div><div><h1>Expense Tracker</h1><div class="subtitle">Know where your money goes.</div></div></div>
+ <div class="actions"><button class="btn" id="manageCats">Manage categories</button><button class="btn" id="exportCsv">Export CSV ↓</button><button class="btn primary" id="addExpense">＋ Add Expense</button></div>
+</header>
+<div class="cards">
+ <div class="summary"><div class="label">Total this month</div><strong id="monthTotal">₹0</strong><small id="monthName"></small></div>
+ <div class="summary"><div class="label">Number of expenses</div><strong id="expenseCount">0</strong><small>Recorded entries</small></div>
+ <div class="summary"><div class="label">Average expense</div><strong id="average">₹0</strong><small>Per transaction this month</small></div>
+</div>
+<div class="toolbar">
+ <input id="search" placeholder="Search expenses or notes…">
+ <select id="monthFilter" aria-label="Filter month"></select>
+ <select id="categoryFilter" aria-label="Filter category"><option value="">All categories</option></select>
+</div>
+<section class="section">
+ <div class="section-head"><h2>Recent expenses</h2><span class="muted" id="listCount">0 entries</span></div>
+ <table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table>
+ <div class="empty" id="noExpenses">No expenses yet. Add your first expense to get started.</div>
+</section>
+<div class="charts">
+ <section class="section"><div class="section-head"><h2>Category breakdown</h2><span class="muted">Selected month</span></div><div class="donut-wrap"><div class="donut" id="donut"></div><div class="legend" id="legend"></div></div></section>
+ <section class="section"><div class="section-head"><h2>Monthly spending trend</h2><span class="muted">Last 6 months</span></div><div id="trend"></div></section>
+</div>
+</main>
+
+<dialog id="expenseDialog"><form class="modal" id="expenseForm">
+ <h2 id="expenseHeading">Add an expense</h2><input type="hidden" id="expenseId">
+ <label for="amount">Amount (₹)</label><input class="field" id="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 250">
+ <label for="category">Category</label><select class="field" id="category" required></select>
+ <label for="date">Date</label><input class="field" id="date" type="date" required>
+ <label for="note">Note (up to 120 characters)</label><input class="field" id="note" maxlength="120" placeholder="e.g. Lunch with friends">
+ <div class="form-actions"><button class="btn" type="button" id="cancelExpense">Cancel</button><button class="btn primary" type="submit">Save expense</button></div>
+</form></dialog>
+
+<dialog id="categoryDialog"><div class="modal">
+ <div class="section-head"><h2>Manage categories</h2><button class="btn" id="closeCats">Close</button></div>
+ <div class="form-row"><label>Category name<input class="field" id="newCatName" placeholder="New category"></label><label>Colour<input class="field" id="newCatColor" type="color" value="#3d5fba"></label></div>
+ <button class="btn primary" id="addCategory" style="margin:8px 0 15px">＋ Add category</button>
+ <div class="category-list" id="categoryList"></div>
+ <p class="muted">Categories in use cannot be deleted. Edit a category name or colour using the controls.</p>
+</div></dialog>
+
+<script>
+const EXP_KEY='expense-tracker-v1', CAT_KEY='expense-categories-v1';
+const $=id=>document.getElementById(id);
+const palette=['#3d5fba','#85a6e8','#202b68','#b8c9ef','#6686d5','#56617f','#d09a52','#5a9b85'];
+let categories=read(CAT_KEY,[
+ {id:'food',name:'Food',color:'#85a6e8'},{id:'transport',name:'Transport',color:'#3d5fba'},
+ {id:'bills',name:'Bills',color:'#202b68'},{id:'shopping',name:'Shopping',color:'#5669a8'},
+ {id:'entertainment',name:'Entertainment',color:'#6686d5'},{id:'other',name:'Other',color:'#9aa8c5'}
+]);
+let expenses=read(EXP_KEY,[]);
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function persist(){localStorage.setItem(EXP_KEY,JSON.stringify(expenses));localStorage.setItem(CAT_KEY,JSON.stringify(categories));render()}
+function money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n||0)}
+function monthKey(d){return d.slice(0,7)}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selectedMonth(){return $('monthFilter').value||monthKey(today())}
+function initFilters(){
+ let keys=new Set([monthKey(today()),...expenses.map(e=>monthKey(e.date))]);
+ let sorted=[...keys].sort().reverse();$('monthFilter').innerHTML=sorted.map(k=>`<option value="${k}">${new Date(k+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('');
+ $('monthFilter').value=monthKey(today());
+ $('categoryFilter').innerHTML='<option value="">All categories</option>'+categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+ $('category').innerHTML=categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+}
+function render(){
+ initFilters();let m=selectedMonth(),monthly=expenses.filter(e=>monthKey(e.date)===m);
+ let total=monthly.reduce((s,e)=>s+Number(e.amount),0);
+ $('monthTotal').textContent=money(total);$('monthName').textContent=new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ $('expenseCount').textContent=monthly.length;$('average').textContent=money(monthly.length?total/monthly.length:0);
+ let q=$('search').value.toLowerCase(),cat=$('categoryFilter').value;
+ let shown=expenses.filter(e=>monthKey(e.date)===m&&(!cat||e.category===cat)&&(e.note+' '+(categories.find(c=>c.id===e.category)?.name||'')).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('expenseRows').innerHTML=shown.map(e=>{let c=categories.find(x=>x.id===e.category)||{name:'Other',color:'#9aa8c5'};return `<tr><td>${e.date}</td><td><span class="badge" style="background:${c.color}22;color:${c.color}">${esc(c.name)}</span></td><td>${esc(e.note||'—')}</td><td><strong>${money(Number(e.amount))}</strong></td><td><button class="delete" data-del="${e.id}">Delete</button></td></tr>`}).join('');
+ $('noExpenses').style.display=shown.length?'none':'block';$('listCount').textContent=shown.length+' entries';
+ $('expenseRows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let e=expenses.find(x=>x.id===b.dataset.del);if(confirm('Delete this expense?')){expenses=expenses.filter(x=>x.id!==b.dataset.del);persist()}});
+ drawBreakdown(monthly);drawTrend();
+}
+function drawBreakdown(list){
+ let totals=categories.map(c=>({...c,total:list.filter(e=>e.category===c.id).reduce((s,e)=>s+Number(e.amount),0)})).filter(c=>c.total>0);
+ let sum=totals.reduce((s,c)=>s+c.total,0),start=0,stops=[];
+ totals.forEach(c=>{let end=start+(c.total/sum*100);stops.push(`${c.color} ${start}% ${end}%`);start=end});
+ $('donut').style.background=totals.length?`conic-gradient(${stops.join(',')})`:'#e9edf5';
+ $('legend').innerHTML=totals.length?totals.map(c=>`<div><span style="background:${c.color}"></span>${esc(c.name)} · ${money(c.total)}</div>`).join(''):'<span class="muted">No category data yet.</span>';
+}
+function drawTrend(){
+ let now=new Date(),months=[];for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.toISOString().slice(0,7);months.push({key:k,label:d.toLocaleDateString('en-IN',{month:'short'}),total:expenses.filter(e=>monthKey(e.date)===k).reduce((s,e)=>s+Number(e.amount),0)})}
+ let max=Math.max(1,...months.map(x=>x.total));$('trend').innerHTML=months.map(x=>`<div class="bar-row"><span>${x.label}</span><div class="track"><div class="fill" style="width:${x.total/max*100}%"></div></div><strong>${money(x.total)}</strong></div>`).join('');
+}
+function openExpense(e){$('expenseForm').reset();$('expenseId').value=e?.id||'';$('expenseHeading').textContent=e?'Edit expense':'Add an expense';$('amount').value=e?.amount||'';$('category').value=e?.category||categories[0]?.id;$('date').value=e?.date||today();$('note').value=e?.note||'';$('expenseDialog').showModal()}
+$('addExpense').onclick=()=>openExpense();$('cancelExpense').onclick=()=>$('expenseDialog').close();
+$('expenseForm').onsubmit=e=>{e.preventDefault();let id=$('expenseId').value,entry={id:id||crypto.randomUUID(),amount:Number($('amount').value),category:$('category').value,date:$('date').value,note:$('note').value.trim()};if(!(entry.amount>0)||!entry.category||!entry.date){alert('Enter a valid amount, category and date.');return}if(id)expenses=expenses.map(x=>x.id===id?entry:x);else expenses.push(entry);$('expenseDialog').close();persist()};
+$('search').oninput=render;$('categoryFilter').onchange=render;$('monthFilter').onchange=render;
+$('manageCats').onclick=()=>{$('categoryDialog').showModal();renderCategories()};$('closeCats').onclick=()=>$('categoryDialog').close();
+function renderCategories(){$('categoryList').innerHTML=categories.map(c=>`<div class="category-item"><div class="category-name"><span class="swatch" style="background:${c.color}"></span><span>${esc(c.name)}</span></div><div><button class="btn" data-editcat="${c.id}">Edit</button> <button class="delete" data-delcat="${c.id}">Delete</button></div></div>`).join('');
+ $('categoryList').querySelectorAll('[data-editcat]').forEach(b=>b.onclick=()=>{let c=categories.find(x=>x.id===b.dataset.editcat),name=prompt('Category name:',c.name);if(name&&name.trim()){c.name=name.trim();let color=prompt('Hex colour (e.g. #3d5fba):',c.color);if(color&&/^#[0-9a-f]{6}$/i.test(color))c.color=color;persist();renderCategories()}});
+ $('categoryList').querySelectorAll('[data-delcat]').forEach(b=>b.onclick=()=>{let id=b.dataset.delcat;if(expenses.some(e=>e.category===id)){alert('This category is used by an expense. Delete is blocked.');return}if(confirm('Delete this category?')){categories=categories.filter(c=>c.id!==id);persist();renderCategories()}});
+}
+$('addCategory').onclick=()=>{let name=$('newCatName').value.trim();if(!name)return alert('Enter a category name.');if(categories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert('Category already exists.');categories.push({id:crypto.randomUUID(),name,color:$('newCatColor').value||palette[categories.length%palette.length]});$('newCatName').value='';persist();renderCategories()};
+$('exportCsv').onclick=()=>{let rows=[['Date','Amount','Category','Note'],...expenses.map(e=>[e.date,e.amount,categories.find(c=>c.id===e.category)?.name||'Other',e.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='expenses.csv';a.click();URL.revokeObjectURL(url)};
+window.addEventListener('storage',e=>{if(e.key===EXP_KEY||e.key===CAT_KEY){expenses=read(EXP_KEY,[]);categories=read(CAT_KEY,categories);render()}});
+render();
+</script>
+</body>
+</html>
